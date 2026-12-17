@@ -398,7 +398,7 @@ internal object CommandDispatcher {
         val command = aliasMap[commandName.lowercase()] ?: throw CommandNotFound(commandName = commandName)
 
         if (command.requiredPermission != Permission.UNKNOWN &&
-            event.member?.hasPermission(command.requiredPermission) == false
+            event.member?.hasPermission(event.channel.asGuildMessageChannel(), command.requiredPermission) == false
         ) {
             event.channel.sendMessage(command.permissionDeniedMessage).queue()
             return
@@ -421,7 +421,7 @@ internal object CommandDispatcher {
                 ?: throw CommandNotFound(commandName = event.name)
 
         if (command.requiredPermission != Permission.UNKNOWN &&
-            event.member?.hasPermission(command.requiredPermission) == false
+            event.member?.hasPermission(event.channel.asGuildMessageChannel(), command.requiredPermission) == false
         ) {
             event.reply(command.permissionDeniedMessage).setEphemeral(true).queue()
             return
