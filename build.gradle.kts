@@ -11,7 +11,7 @@ plugins {
 // /////////////////////////////////
 
 group = "com.a0"
-version = "0.0.36"
+version = "0.0.38-hotfix"
 
 java {
     withJavadocJar()
