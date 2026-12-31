@@ -395,44 +395,45 @@ internal object CommandDispatcher {
     internal fun handlePrefixCommand(event: MessageReceivedEvent) {
         val splitContent = event.message.contentRaw.split(" ")
         val commandName = splitContent[0]
-        val command = aliasMap[commandName.lowercase()] ?: throw CommandNotFound(commandName = commandName)
+        (val name, val requiredPermission, val permissionDeniedMessage, val methodHandle, val instance) =
+            aliasMap[commandName.lowercase()] ?: throw CommandNotFound(commandName = commandName)
 
-        if (command.requiredPermission != Permission.UNKNOWN &&
-            event.member?.hasPermission(event.channel.asGuildMessageChannel(), command.requiredPermission) == false
+        if (requiredPermission != Permission.UNKNOWN &&
+            event.member?.hasPermission(event.channel.asGuildMessageChannel(), requiredPermission) == false
         ) {
-            event.channel.sendMessage(command.permissionDeniedMessage).queue()
+            event.channel.sendMessage(permissionDeniedMessage).queue()
             return
         }
 
         try {
-            command.methodHandle.invoke(command.instance, event)
+            methodHandle.invoke(instance, event)
         } catch (e: Exception) {
             throw CommandFailed(
-                commandName = command.name,
-                commandGroupName = command.instance.javaClass.name,
+                commandName = name,
+                commandGroupName = instance.javaClass.name,
                 cause = e.cause ?: e,
             )
         }
     }
 
     internal fun handleSlashCommand(event: SlashCommandInteractionEvent) {
-        val command =
+        (val name, val requiredPermission, val permissionDeniedMessage, val methodHandle, val instance) =
             slashCommandsMap[event.name.lowercase()]
                 ?: throw CommandNotFound(commandName = event.name)
 
-        if (command.requiredPermission != Permission.UNKNOWN &&
-            event.member?.hasPermission(event.channel.asGuildMessageChannel(), command.requiredPermission) == false
+        if (requiredPermission != Permission.UNKNOWN &&
+            event.member?.hasPermission(event.channel.asGuildMessageChannel(), requiredPermission) == false
         ) {
-            event.reply(command.permissionDeniedMessage).setEphemeral(true).queue()
+            event.reply(permissionDeniedMessage).setEphemeral(true).queue()
             return
         }
 
         try {
-            command.methodHandle.invoke(command.instance, event)
+            methodHandle.invoke(instance, event)
         } catch (e: Exception) {
             throw CommandFailed(
-                commandName = command.name,
-                commandGroupName = command.instance.javaClass.name,
+                commandName = name,
+                commandGroupName = instance.javaClass.name,
                 cause = e.cause ?: e,
             )
         }

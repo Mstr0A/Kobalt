@@ -28,9 +28,7 @@ abstract class KButton(
             label.isNotBlank() -> Button.of(style, id, label)
             emoji != null -> Button.of(style, id, emoji)
             else -> throw IllegalArgumentException("Either label or emoji must be provided")
-        }.apply {
-            withDisabled(disabled)
-        }
+        }.withDisabled(disabled)
 
     private var timeoutJob: Job? = null
 

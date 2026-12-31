@@ -131,32 +131,32 @@ abstract class KBase(
         val commandsToAdd =
             slashCommandsList
                 .filter { it.type != CommandType.PREFIX }
-                .map { slashCommand ->
+                .map { (val name1 = name, val description1 = description, val integrationTypes, val contextTypes, val args) ->
                     val slashData =
                         Commands
                             .slash(
-                                slashCommand.name,
-                                slashCommand.description,
+                                name1,
+                                description1,
                             ).apply {
-                                if (slashCommand.integrationTypes.isNotEmpty()) {
-                                    setIntegrationTypes(*slashCommand.integrationTypes)
+                                if (integrationTypes.isNotEmpty()) {
+                                    setIntegrationTypes(*integrationTypes)
                                 }
-                                if (slashCommand.contextTypes.isNotEmpty()) {
-                                    setContexts(*slashCommand.contextTypes)
+                                if (contextTypes.isNotEmpty()) {
+                                    setContexts(*contextTypes)
                                 }
                             }
 
-                    slashCommand.args.forEach { arg ->
+                    args.forEach { (val name, val description, val required, val type, val choices, val autoComplete) ->
                         // A quick guard to make sure not both are set
-                        require(!(arg.choices.isNotEmpty() && arg.autoComplete)) {
-                            "Arg '${arg.name}' cannot have both choices and autoComplete enabled"
+                        require(!(choices.isNotEmpty() && autoComplete)) {
+                            "Arg '$name' cannot have both choices and autoComplete enabled"
                         }
 
-                        val optionData = OptionData(arg.type, arg.name, arg.description, arg.required)
+                        val optionData = OptionData(type, name, description, required)
 
                         when {
-                            arg.choices.isNotEmpty() -> arg.choices.forEach { optionData.addChoice(it, it) }
-                            arg.autoComplete -> optionData.setAutoComplete(true)
+                            choices.isNotEmpty() -> choices.forEach { optionData.addChoice(it, it) }
+                            autoComplete -> optionData.setAutoComplete(true)
                         }
                         slashData.addOptions(optionData)
                     }
